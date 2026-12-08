@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>克洛琳德 · 接入示例</title>
+<style>
+:root{
+  --gold:#c9a44c; --dim:#8a93a8; --line:rgba(201,164,76,.22);
+  --bg:#0a0d16; --card:rgba(18,24,40,.72); --text:#e8e4dc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(ellipse 80% 50% at 50% 0%, #1e2748 0%, #0a0d16 55%, #06080e 100%);
+  color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  min-height:100vh;padding:40px 20px 80px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto}
+header{text-align:center;margin-bottom:44px}
+h1{
+  font-family:"Songti SC","STSong",serif;font-size:clamp(22px,3vw,32px);
+  letter-spacing:.3em;text-indent:.3em;color:#f0e6cf;font-weight:400;
+}
+header p{color:var(--dim);font-size:13px;margin-top:12px;letter-spacing:.08em}
+header .rule{width:120px;height:1px;margin:18px auto 0;
+  background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+section{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:24px;margin-bottom:26px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+h2{
+  font-size:14px;font-weight:600;letter-spacing:.16em;color:var(--gold);
+  margin-bottom:6px;display:flex;align-items:center;gap:10px;
+}
+h2 .idx{
+  display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:rgba(201,164,76,.14);border:1px solid var(--line);
+  font-size:11px;letter-spacing:0;color:var(--gold);
+}
+.desc{font-size:12.5px;color:var(--dim);line-height:1.75;margin-bottom:16px}
+.desc b{color:#cfd6e6;font-weight:600}
+pre{
+  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;padding:14px 16px;overflow-x:auto;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;
+  font-size:12.5px;line-height:1.7;color:#b8c6dc;margin-bottom:16px;
+}
+pre .k{color:#c9a44c}
+pre .s{color:#8fd6a0}
+pre .c{color:#5c6478}
+.demo{
+  background:rgba(0,0,0,.28);border:1px dashed rgba(255,255,255,.1);
+  border-radius:10px;padding:18px;
+}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{
+  padding:8px 15px;font:inherit;font-size:12.5px;font-weight:500;letter-spacing:.04em;
+  color:#1a1408;background:linear-gradient(180deg,#e0c074,#b8913c);
+  border:none;border-radius:7px;cursor:pointer;transition:filter .15s,transform .1s;
+}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(.96)}
+button.ghost{
+  color:var(--gold);background:transparent;
+  border:1px solid rgba(201,164,76,.4);
+}
+button.ghost:hover{background:rgba(201,164,76,.1);filter:none}
+.out{
+  margin-top:12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;
+  color:#8fd6a0;min-height:20px;line-height:1.7;white-space:pre-wrap;word-break:break-all;
+}
+.out.err{color:#e08a8a}
+.two{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.two .side{flex:0 0 auto}
+.two .ctrl{flex:1;min-width:230px;padding-top:4px}
+@media(max-width:820px){
+  section{padding:18px}
+  .two .side{width:100%}
+}
+clorinde-avatar{width:300px;height:auto}
+#cv{height:380px;width:auto;display:block}
+.tip{
+  font-size:11.5px;color:#5c6478;line-height:1.7;margin-top:10px;
+  padding-left:12px;border-left:2px solid rgba(201,164,76,.2);
+}
+footer{text-align:center;color:#3f4655;font-size:11.5px;margin-top:40px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>克洛琳德 · 接入示例</h1>
+    <p>一个可被任意程序驱动的 2D 角色形象</p>
+    <div class="rule"></div>
+  </header>
+
+  <!-- ① Web Component -->
+  <section>
+    <h2><span class="idx">1</span>Web Component · 一行标签接入</h2>
+    <p class="desc">
+      最省事的方式。<b>两行 script + 一个自定义标签</b>，角色就出现了，
+      自带对话界面、铭牌、输入框。适合直接塞进任意网页。
+    </p>
+<pre><span class="c">&lt;!-- 1. 引脚本 --&gt;</span>
+&lt;<span class="k">script</span> src=<span class="s">"clorinde.core.js"</span>&gt;&lt;/<span class="k">script</span>&gt;
+&lt;<span class="k">script</span> src=<span class="s">"clorinde-avatar.js"</span>&gt;&lt;/<span class="k">script</span>&gt;
+
+<span class="c">&lt;!-- 2. 放标签 --&gt;</span>
+&lt;<span class="k">clorinde-avatar</span>
+  src=<span class="s">"assets/char_bust.png"</span>
+  mode=<span class="s">"chat"</span>
+  height=<span class="s">"420px"</span>&gt;
+&lt;/<span class="k">clorinde-avatar</span>&gt;</pre>
+    <div class="demo">
+      <div class="two">
+        <div class="side">
+          <clorinde-avatar id="av" src="assets/char_bust_2x.png" mode="chat" height="360px"></clorinde-avatar>
+        </div>
+        <div class="ctrl">
+          <div class="desc" style="margin-bottom:10px">点这些按钮调她的方法：</div>
+          <div class="row">
+            <button onclick="av.say('决斗，开始。',{emotion:'cold'})">冷漠地说</button>
+            <button onclick="av.say('你来得正好。',{emotion:'smile'})">微笑地说</button>
+            <button onclick="av.setEmotion('surprised')">惊讶</button>
+            <button class="ghost" onclick="av.blink()">眨眼</button>
+            <button class="ghost" onclick="av.look(-0.8,0)">看左边</button>
+            <button class="ghost" onclick="av.look(0.8,0)">看右边</button>
+          </div>
+          <div class="tip">mode="bare" 只出角色，不要对话界面。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 引擎 API -->
+  <section>
+    <h2><span class="idx">2</span>引擎 API · 自己控制画布</h2>
+    <p class="desc">
+      如果你已经有自己的界面（比如接别人的 character 模型），
+      只要<b>拿到一个 canvas，挂上引擎</b>，剩下的用方法调用。
+    </p>
+<pre><span class="k">const</span> stage = ClorindeCore.mount(canvas, {
+  src: <span class="s">'assets/char_bust_2x.png'</span>,
+  followPointer: <span class="k">true</span>       <span class="c">// 头部跟随鼠标</span>
+});
+
+stage.say(<span class="s">'这句话会自动对口型。'</span>, { emotion: <span class="s">'smile'</span> });
+stage.setEmotion(<span class="s">'cold'</span>);   <span class="c">// neutral/smile/soft/cold/surprised/sad</span>
+stage.blink();
+stage.look(<span class="s">0.5</span>, <span class="s">-0.3</span>);          <span class="c">// -1~1 的朝向</span></pre>
+    <div class="demo">
+      <div class="two">
+        <div class="side"><canvas id="cv"></canvas></div>
+        <div class="ctrl">
+          <div class="row">
+            <button onclick="st.say('很好。你的申请，我批准了。',{emotion:'smile'})">说一句</button>
+            <button onclick="st.say('规则就是规则。',{emotion:'cold'})">冷一句</button>
+            <button class="ghost" onclick="st.setEmotion('soft')">柔和</button>
+            <button class="ghost" onclick="st.setEmotion('sad')">低落</button>
+            <button class="ghost" onclick="st.blink()">眨眼</button>
+          </div>
+          <div class="out" id="stateOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ HTTP -->
+  <section>
+    <h2><span class="idx">3</span>HTTP 接口 · 任何语言都能调</h2>
+    <p class="desc">
+      跑起 <b>server.py</b>，别的程序就可以用 HTTP 让她说话。
+      Python / Node / 甚至 shell 脚本都行，不用懂前端。
+    </p>
+<pre><span class="c"># 启动（双击 启动.bat 也可以）</span>
+python server.py
+
+<span class="c"># 让她说话</span>
+curl -X POST http://127.0.0.1:8770/api/say \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"text":"决斗，开始。","emotion":"cold"}'</span></pre>
+    <div class="demo">
+      <div class="desc" style="margin-bottom:12px">
+        下面这些按钮会真的往当前服务发请求（需要先用 server.py 打开本页面）。
+      </div>
+      <div class="row">
+        <button onclick="httpSay()">POST /api/say</button>
+        <button class="ghost" onclick="httpCall('/api/emotion',{emotion:'smile'})">/api/emotion</button>
+        <button class="ghost" onclick="httpCall('/api/act',{action:'blink'})">/api/act 眨眼</button>
+        <button class="ghost" onclick="httpCall('/api/act',{action:'look',nx:0.7,ny:0})">/api/act 转头</button>
+        <button class="ghost" onclick="httpCall('/api/state',null,'GET')">/api/state</button>
+      </div>
+      <div class="out" id="httpOut">等待请求…</div>
+      <div class="tip">
+        直接双击 HTML（file:// 打开）时没有服务，这里会报错，属正常。
+      </div>
+    </div>
+  </section>
+
+  <footer>形象层由 clorinde.core.js 驱动 · 不依赖任何框架 · 无外部资源</footer>
+</div>
+
+<script src="clorinde.core.js"></script>
+<script src="clorinde-avatar.js"></script>
+<script>
+/* ② 引擎实例 */
+const st = ClorindeCore.mount(document.getElementById('cv'), {
+  src: 'assets/char_bust_2x.png',
+  followPointer: true
+});
+const stateOut = document.getElementById('stateOut');
+setInterval(() => {
+  if (!st.ready) return;
+  const s = st.getState();
+  stateOut.textContent =
+    'emotion=' + s.emotion +
+    '  mouth=' + s.mouth.toFixed(2) +
+    '  eye=' + s.eyeOpen.toFixed(2);
+}, 200);
+
+/* ③ HTTP */
+const httpOut = document.getElementById('httpOut');
+async function httpCall(path, body, method) {
+  method = method || 'POST';
+  try {
+    const r = await fetch(path, method === 'GET' ? {} : {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    const j = await r.json();
+    httpOut.className = 'out';
+    httpOut.textContent = path + ' → ' + JSON.stringify(j, null, 0);
+  } catch (e) {
+    httpOut.className = 'out err';
+    httpOut.textContent = path + ' → 失败：' + e.message +
+      '\n（file:// 打开时没有服务，先跑 python server.py）';
+  }
+}
+function httpSay() {
+  httpCall('/api/say', { text: '通行证，验证完毕。', emotion: 'cold' });
+}
+</script>
+</body>
+</html>

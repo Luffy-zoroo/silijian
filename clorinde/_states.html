@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>状态校验</title>
+<style>
+  body{margin:0;background:#14182a;color:#ccc;font-family:system-ui;padding:14px;justify-content:center;
+       display:grid;grid-template-columns:repeat(4,380px);gap:10px}
+  figure{margin:0}
+  .box{position:relative;overflow:hidden;background:#0b0e18;border-radius:6px;
+       width:360px;height:360px;margin:0 auto}
+  .box canvas{position:absolute;width:1518px;height:auto;left:-540px;top:-540px}
+  figcaption{font-size:12px;padding:5px 0;color:#8a93a8;text-align:center}
+</style>
+</head>
+<body>
+<script src="clorinde.core.js"></script>
+<script>
+const CASES = [
+  ['neutral',   { emotion:'neutral',  eyeOpen:1,    mouth:0 }],
+  ['smile',     { emotion:'smile',    eyeOpen:0.88, mouth:0 }],
+  ['cold',      { emotion:'cold',     eyeOpen:0.76, mouth:0 }],
+  ['半闭眼',    { emotion:'neutral',  eyeOpen:0.45, mouth:0 }],
+  ['闭眼',      { emotion:'neutral',  eyeOpen:0,    mouth:0 }],
+  ['闭眼+轻张',  { emotion:'neutral',  eyeOpen:0,    mouth:0.35 }],
+  ['说话 25%',  { emotion:'neutral',  eyeOpen:1,    mouth:0.25 }],
+  ['说话 100%', { emotion:'smile',    eyeOpen:0.88, mouth:1 }],
+];
+document.body.innerHTML = CASES.map((c,i)=>
+  `<figure><div class="box"><canvas id="c${i}"></canvas></div><figcaption>${c[0]}</figcaption></figure>`).join('');
+CASES.forEach((c,i)=>{
+  ClorindeCore.mount(document.getElementById('c'+i), {
+    src:'assets/char_bust.png', freeze:c[1]
+  });
+});
+</script>
+</body>
+</html>

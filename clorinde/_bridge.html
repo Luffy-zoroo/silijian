@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Bridge 链路自检</title>
+<style>
+body{margin:0;background:#0b0e18;color:#cfd6e6;font-family:ui-monospace,Consolas,monospace;
+     display:flex;gap:16px;padding:16px}
+canvas{height:600px;width:auto;background:#0b0e18}
+#log{flex:1;font-size:12px;line-height:1.7;white-space:pre-wrap;color:#8fe3a8}
+.h{color:#c9a44c}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="log">…</div>
+<script src="clorinde.core.js"></script>
+<script>
+const logEl = document.getElementById('log');
+let lines = [];
+function log(s){ lines.push(s); logEl.textContent = lines.join('\n'); }
+
+const stage = ClorindeCore.mount(document.getElementById('cv'), {
+  src: 'assets/char_bust.png'
+});
+stage.on('error', e => log('ERROR ' + e.message));
+stage.on('ready', () => log('core ready ' + JSON.stringify(stage.size)));
+
+const es = new EventSource('/api/events');
+es.onopen = () => log('SSE 已连接');
+es.onerror = () => log('SSE 错误');
+es.onmessage = ev => {
+  const d = JSON.parse(ev.data);
+  log('收到 ← ' + JSON.stringify(d));
+  if (d.type === 'say') {
+    stage.setEmotion(d.emotion);
+    stage.say(d.text, { duration: d.duration });
+    log('执行 say() 完成');
+    setTimeout(() => { es.close(); log('SSE 已关闭'); }, 2500);
+  } else if (d.type === 'emotion') {
+    stage.setEmotion(d.emotion);
+  } else if (d.type === 'act') {
+    if (d.action === 'blink') stage.blink();
+    if (d.action === 'look') stage.look(d.nx, d.ny);
+  }
+};
+
+// 2 秒后模拟“外部系统”发来一条指令
+setTimeout(async () => {
+  log('发送 → POST /api/say');
+  try {
+    const r = await fetch('/api/say', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: '很好，接口通了。', emotion: 'smile' })
+    });
+    const j = await r.json();
+    log('返回 ← ' + JSON.stringify(j));
+  } catch (e) {
+    log('发送失败 ' + e.message);
+  }
+}, 2000);
+</script>
+</body>
+</html>

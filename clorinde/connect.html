@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接入配置 · 克洛琳德</title>
+<style>
+:root{
+  --gold:#c9a44c; --dim:#8a93a8; --line:rgba(201,164,76,.22);
+  --card:rgba(18,24,40,.72); --text:#e8e4dc; --ok:#5fbf7a; --bad:#e08a8a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(ellipse 80% 50% at 50% 0%, #1e2748 0%, #0a0d16 55%, #06080e 100%);
+  color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  min-height:100vh;padding:28px 18px 60px;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto;display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+@media(max-width:820px){ .wrap{grid-template-columns:1fr} }
+
+h1{font-family:"Songti SC","STSong",serif;font-size:20px;letter-spacing:.28em;
+   color:#f0e6cf;font-weight:400;grid-column:1/-1;text-align:center;margin-bottom:6px}
+.sub{grid-column:1/-1;text-align:center;font-size:12px;color:var(--dim);margin-bottom:14px;letter-spacing:.06em}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;
+       padding:18px;backdrop-filter:blur(14px)}
+.panel h2{font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--gold);margin-bottom:14px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:5px}
+.fld input,.fld select{
+  width:100%;padding:9px 11px;font:inherit;font-size:12.5px;color:var(--text);
+  background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.1);
+  border-radius:7px;outline:none;
+}
+.fld input:focus,.fld select:focus{border-color:rgba(201,164,76,.55)}
+.hint{font-size:11px;color:#5c6478;line-height:1.65;margin-top:5px}
+button{
+  width:100%;padding:10px;font:inherit;font-size:13px;font-weight:600;letter-spacing:.06em;
+  color:#1a1408;background:linear-gradient(180deg,#e0c074,#b8913c);
+  border:none;border-radius:8px;cursor:pointer;
+}
+button.ghost{background:transparent;color:var(--gold);border:1px solid rgba(201,164,76,.42);margin-top:8px}
+.status{margin-top:12px;font-size:11.5px;line-height:1.7;font-family:ui-monospace,Consolas,monospace}
+.status .ok{color:var(--ok)}
+.status .bad{color:var(--bad)}
+
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;
+       padding:14px;backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center}
+clorinde-avatar{width:100%;height:auto}
+.tip{grid-column:1/-1;font-size:11.5px;color:#5c6478;line-height:1.8;
+     border-left:2px solid rgba(201,164,76,.25);padding-left:14px;margin-top:8px}
+.tip b{color:#8f9bb3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>接入配置</h1>
+  <div class="sub">选接口类型 → 填地址 → 保存 → 直接对话</div>
+
+  <div class="panel">
+    <h2>模型接口</h2>
+
+    <div class="fld">
+      <label>接口类型</label>
+      <select id="type">
+        <option value="openai">OpenAI 兼容（最常见）</option>
+        <option value="ollama">Ollama 原生</option>
+      </select>
+      <div class="hint">vLLM / LM Studio / one-api / Dify / FastGPT / 各类云 API 基本都选第一个</div>
+    </div>
+
+    <div class="fld">
+      <label>接口地址</label>
+      <input id="baseURL" placeholder="http://127.0.0.1:8000/v1">
+      <div class="hint" id="urlHint">OpenAI 兼容填到 /v1 为止，不带 /chat/completions</div>
+    </div>
+
+    <div class="fld">
+      <label>模型名</label>
+      <input id="model" placeholder="例如 qwen2.5-7b / gpt-4o-mini">
+    </div>
+
+    <div class="fld">
+      <label>API Key（本地模型通常留空）</label>
+      <input id="apiKey" type="password" placeholder="sk-...">
+    </div>
+
+    <button id="save">保存并连接</button>
+    <button class="ghost" id="test">测一下接口通不通</button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="stage">
+    <clorinde-avatar id="av" src="assets/char_bust_2x.png" mode="chat" height="430px"
+                     greeting="把左边的接口填好，我就能跟你说话了。"></clorinde-avatar>
+  </div>
+
+  <div class="tip">
+    <b>跨域报错？</b> 浏览器直连本地服务常被 CORS 拦住。<br>
+    · Ollama 要设环境变量 <code>OLLAMA_ORIGINS=*</code> 后重启<br>
+    · vLLM 加参数 <code>--allow-origin-cors</code> 或 <code>--cors-allow-origins "*"</code><br>
+    · 实在不行就走 <code>server.py</code> 代理：改它的 <code>call_llm()</code>，页面用 <code>POST /api/ask</code>
+  </div>
+</div>
+
+<script src="clorinde.core.js"></script>
+<script src="clorinde-adapters.js"></script>
+<script src="clorinde-avatar.js"></script>
+<script>
+const K = 'clorinde.model.cfg';
+const $ = id => document.getElementById(id);
+const av = $('av');
+const st = $('status');
+
+let cfg = JSON.parse(localStorage.getItem(K) || '{}');
+if (cfg.type) $('type').value = cfg.type;
+$('baseURL').value = cfg.baseURL || '';
+$('model').value = cfg.model || '';
+$('apiKey').value = cfg.apiKey || '';
+
+function log(msg, ok) {
+  st.innerHTML += (ok ? '<div class="ok">✓ ' : '<div class="bad">✗ ') + msg + '</div>';
+  st.scrollTop = st.scrollHeight;
+}
+
+function build() {
+  const type = $('type').value;
+  const base = $('baseURL').value.trim();
+  const model = $('model').value.trim();
+  const apiKey = $('apiKey').value.trim();
+
+  if (type === 'ollama') {
+    return ClorindeAdapters.ollama({ baseURL: base || 'http://127.0.0.1:11434', model: model || 'qwen2.5' });
+  }
+  return ClorindeAdapters.openai({
+    baseURL: base || 'http://127.0.0.1:8000/v1',
+    model: model || 'default',
+    apiKey: apiKey || undefined
+  });
+}
+
+$('save').addEventListener('click', () => {
+  cfg = {
+    type: $('type').value,
+    baseURL: $('baseURL').value.trim(),
+    model: $('model').value.trim(),
+    apiKey: $('apiKey').value.trim()
+  };
+  localStorage.setItem(K, JSON.stringify(cfg));
+  av.setResponder(build());
+  av.clearHistory();
+  st.innerHTML = '';
+  log('已连接：' + cfg.type + ' / ' + (cfg.model || '未填模型名'), true);
+  log('现在可以在下面输入框里对话了');
+});
+
+$('test').addEventListener('click', async () => {
+  st.innerHTML = '';
+  const adapter = build();
+  try {
+    const r = await adapter('你好', [], null);
+    log('接口通了，返回：' + (r.text || '(空)').slice(0, 40), true);
+    log('识别到的情绪：' + r.emotion, true);
+  } catch (e) {
+    log('失败：' + e.message, false);
+    if (/Failed to fetch|NetworkError/.test(e.message + '')) {
+      log('很可能是跨域被拦，见页面底部说明', false);
+    }
+  }
+});
+
+// 页面加载时若已存过配置，自动接上
+if (cfg.baseURL || cfg.model) {
+  av.setResponder(build());
+  log('已载入上次配置', true);
+}
+
+$('type').addEventListener('change', () => {
+  const t = $('type').value;
+  $('urlHint').textContent = t === 'ollama'
+    ? 'Ollama 填到端口为止，不带 /api/chat'
+    : 'OpenAI 兼容填到 /v1 为止，不带 /chat/completions';
+  $('baseURL').placeholder = t === 'ollama' ? 'http://127.0.0.1:11434' : 'http://127.0.0.1:8000/v1';
+});
+</script>
+</body>
+</html>

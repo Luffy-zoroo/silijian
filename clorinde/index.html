@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>克洛琳德 · Clorinde</title>
+<style>
+:root{
+  --gold:#c9a44c;
+  --gold-dim:#8a7333;
+  --text:#e8e4dc;
+  --dim:#9aa3b8;
+  --line:rgba(201,164,76,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(ellipse 70% 60% at 62% 34%, #26325c 0%, #151b32 38%, #090c16 72%, #05070d 100%);
+  color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+#app{position:fixed;inset:0}
+#stage{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:7vh}
+#stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 62% 58% at 50% 40%, transparent 40%, rgba(4,6,12,.55) 100%);
+}
+#cv{height:min(88vh,calc(100vw * 1.35));width:auto;filter:drop-shadow(0 24px 60px rgba(0,0,0,.55))}
+#glow{
+  position:absolute;left:50%;bottom:-6vh;transform:translateX(-50%);
+  width:min(70vw,760px);height:min(26vh,260px);
+  background:radial-gradient(ellipse at 50% 50%, rgba(94,124,220,.22) 0%, rgba(94,124,220,0) 70%);
+  filter:blur(18px);pointer-events:none;
+}
+#plate{position:absolute;top:max(20px,3.6vh);left:50%;transform:translateX(-50%);text-align:center;z-index:2;pointer-events:none}
+#plate .n{font-family:"Songti SC","STSong",serif;font-size:clamp(19px,2.3vw,28px);letter-spacing:.42em;text-indent:.42em;color:#f0e6cf;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+#plate .s{margin-top:5px;font-size:10.5px;letter-spacing:.5em;text-indent:.5em;color:var(--gold-dim)}
+#plate .rule{margin:9px auto 0;width:110px;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+#dock{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(14px,4vw,48px) max(16px,3vh);z-index:4;display:flex;flex-direction:column;gap:9px}
+#log{max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px;scrollbar-width:thin;scrollbar-color:rgba(201,164,76,.3) transparent;mask-image:linear-gradient(to bottom,transparent 0,#000 26px);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px)}
+#log::-webkit-scrollbar{width:5px}
+#log::-webkit-scrollbar-thumb{background:rgba(201,164,76,.28);border-radius:3px}
+.msg{max-width:min(720px,78vw);line-height:1.72;font-size:clamp(13.5px,1.1vw,15px);white-space:pre-wrap;word-break:break-word}
+.msg.c{align-self:flex-start;color:#f2eee6;padding:10px 15px;background:linear-gradient(180deg,rgba(24,32,54,.82),rgba(14,19,33,.86));border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:2px 12px 12px 2px;backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.msg.u{align-self:flex-end;color:#cfd6e6;padding:8px 14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:12px 2px 2px 12px}
+.msg.s{align-self:center;font-size:12px;color:var(--dim);padding:3px 9px}
+.caret{display:inline-block;width:2px;height:1em;vertical-align:-2px;background:var(--gold);margin-left:2px;animation:bk 1s steps(1) infinite}
+@keyframes bk{50%{opacity:0}}
+#composer{display:flex;gap:10px;align-items:flex-end;max-width:min(880px,100%);width:100%;margin:0 auto}
+#inp{flex:1;min-height:46px;max-height:132px;padding:13px 16px;font:inherit;font-size:14px;line-height:1.5;color:var(--text);background:rgba(9,13,24,.78);border:1px solid rgba(201,164,76,.24);border-radius:10px;resize:none;outline:none;backdrop-filter:blur(14px);transition:border-color .2s,box-shadow .2s}
+#inp::placeholder{color:#5c6478}
+#inp:focus{border-color:rgba(201,164,76,.62);box-shadow:0 0 0 3px rgba(201,164,76,.1)}
+#send{min-width:52px;height:46px;padding:0 18px;font:inherit;font-size:14px;font-weight:600;letter-spacing:.08em;color:#1a1408;background:linear-gradient(180deg,#e0c074,#b8913c);border:none;border-radius:10px;cursor:pointer;transition:transform .14s,filter .18s,opacity .18s;box-shadow:0 6px 20px rgba(201,164,76,.22)}
+#send:hover{filter:brightness(1.08)}
+#send:active{transform:scale(.96)}
+#send:disabled{opacity:.42;cursor:default;filter:grayscale(.4)}
+#cfgBtn{position:absolute;top:16px;right:16px;z-index:6;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--gold-dim);background:rgba(10,14,26,.6);border:1px solid var(--line);cursor:pointer;transition:color .18s,border-color .18s,transform .3s;backdrop-filter:blur(10px)}
+#cfgBtn:hover{color:var(--gold);border-color:rgba(201,164,76,.5)}
+#cfgBtn.on{transform:rotate(90deg);color:var(--gold)}
+#cfg{position:absolute;top:60px;right:16px;z-index:7;width:min(340px,calc(100vw - 32px));padding:18px;background:rgba(11,16,29,.95);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(20px);box-shadow:0 18px 50px rgba(0,0,0,.6);display:none}
+#cfg.show{display:block}
+#cfg h3{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--gold);margin-bottom:14px}
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:6px;letter-spacing:.06em}
+.fld input[type=password],.fld input[type=text],.fld select{width:100%;padding:9px 11px;font:inherit;font-size:13px;color:var(--text);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);border-radius:7px;outline:none}
+.fld input:focus,.fld select:focus{border-color:rgba(201,164,76,.55)}
+.row{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--dim)}
+.row input{accent-color:var(--gold)}
+.hint{font-size:11px;color:#5c6478;line-height:1.6;margin-top:3px}
+#cfg .save{width:100%;margin-top:6px;padding:10px;font:inherit;font-size:13px;font-weight:600;letter-spacing:.1em;color:#1a1408;background:linear-gradient(180deg,#e0c074,#b8913c);border:none;border-radius:8px;cursor:pointer}
+#bridge{position:absolute;left:16px;top:16px;z-index:6;font-size:11px;letter-spacing:.06em;color:#5c6478;display:flex;align-items:center;gap:6px;pointer-events:none}
+#bridge .dot{width:6px;height:6px;border-radius:50%;background:#4a5266;transition:background .3s,box-shadow .3s}
+#bridge.on .dot{background:#5fbf7a;box-shadow:0 0 10px rgba(95,191,122,.8)}
+@media (max-width:640px){
+  #cv{height:min(62vh,calc(100vw*1.35))}
+  #log{max-height:24vh}
+  .msg{max-width:88vw}
+  #plate{top:10px}#plate .n{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="glow"></div>
+  <div id="stage"><canvas id="cv"></canvas></div>
+
+  <div id="plate">
+    <div class="n">克洛琳德</div>
+    <div class="s">Clorinde · Champion Duelist</div>
+    <div class="rule"></div>
+  </div>
+
+  <div id="bridge"><span class="dot"></span><span id="bridgeTxt">未连接 Bridge</span></div>
+
+  <button id="cfgBtn" title="设置" aria-label="设置">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+
+  <div id="cfg">
+    <h3>连接设置</h3>
+    <div class="fld">
+      <label>DeepSeek API Key</label>
+      <input type="password" id="key" placeholder="sk-..." autocomplete="off">
+      <div class="hint">只存在本机浏览器，不上传。也可以留空，改用 Bridge 的 <code>/api/ask</code>。</div>
+    </div>
+    <div class="fld">
+      <label>模型</label>
+      <select id="model">
+        <option value="deepseek-chat">deepseek-chat（通用，快）</option>
+        <option value="deepseek-reasoner">deepseek-reasoner（推理，慢）</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label class="row"><input type="checkbox" id="tts"> 语音朗读（系统 TTS）</label>
+      <div class="hint">开启后口型跟着真实读音开合。</div>
+    </div>
+    <button class="save" id="saveCfg">保存</button>
+  </div>
+
+  <div id="dock">
+    <div id="log"></div>
+    <div id="composer">
+      <textarea id="inp" rows="1" placeholder="说点什么……（Enter 发送，Shift+Enter 换行）"></textarea>
+      <button id="send">发送</button>
+    </div>
+  </div>
+</div>
+
+<script src="clorinde.core.js"></script>
+<script>
+/* ================= 引擎 ================= */
+const W = 506, H = 684;
+const cv = document.getElementById('cv');
+const stage = ClorindeCore.mount(cv, {
+  src: 'assets/char_bust_2x.png',
+  followPointer: true
+});
+
+stage.on('error', e => addMsg('sys', '素材加载失败：' + e.message));
+
+/* ================= 对话 UI ================= */
+const logEl = document.getElementById('log');
+const inpEl = document.getElementById('inp');
+const sendEl = document.getElementById('send');
+
+function addMsg(role, text) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'u' : role === 'sys' ? 's' : 'c');
+  d.textContent = text;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+  return d;
+}
+
+const SYSTEM_PROMPT = `你是《原神》中的克洛琳德（Clorinde），枫丹廷的决斗代理人。
+
+说话风格（严格遵守）：
+- 冷静、克制、简洁。通常 1~3 句，总长不超过 70 个汉字。
+- 语气平稳偏冷，偶尔带一丝冷幽默或轻微调侃，绝不热情洋溢、不卖萌。
+- 不用 emoji，不用颜文字，不列清单一二三四，不写小标题，不用括号写动作。
+- 自称"我"，称对方为"你"。
+- 聊到冲突、职责、胜负时，会自然提到"决斗""代理""审判""规则"，但不戏剧化、不中二。
+- 不懂的事就直说不懂，不硬编。
+
+每条回复必须以情绪标记开头，格式严格如下（标记后直接接正文，不加换行）：
+<<emo:xxx>>
+可选值：neutral（平静）、smile（浅笑）、soft（柔和无奈）、cold（冷淡审视）、surprised（意外）、sad（低落）
+
+示例：
+<<emo:smile>>你来晚了。不过，决斗场不会因为谁迟到就等谁。`;
+
+const EMO_RE = /^\s*<<emo:([a-zA-Z]+)>>\s*/;
+
+/* ================= 配置 ================= */
+const K_KEY = 'clorinde.deepseek.key';
+const K_MODEL = 'clorinde.deepseek.model';
+const K_TTS = 'clorinde.tts';
+
+const cfgBtn = document.getElementById('cfgBtn');
+const cfgEl = document.getElementById('cfg');
+const keyEl = document.getElementById('key');
+const modelEl = document.getElementById('model');
+const ttsEl = document.getElementById('tts');
+
+keyEl.value = localStorage.getItem(K_KEY) || '';
+modelEl.value = localStorage.getItem(K_MODEL) || 'deepseek-chat';
+ttsEl.checked = localStorage.getItem(K_TTS) === '1';
+
+cfgBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  cfgEl.classList.toggle('show');
+  cfgBtn.classList.toggle('on', cfgEl.classList.contains('show'));
+});
+cfgEl.addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => {
+  cfgEl.classList.remove('show'); cfgBtn.classList.remove('on');
+});
+document.getElementById('saveCfg').addEventListener('click', () => {
+  localStorage.setItem(K_KEY, keyEl.value.trim());
+  localStorage.setItem(K_MODEL, modelEl.value);
+  localStorage.setItem(K_TTS, ttsEl.checked ? '1' : '0');
+  cfgEl.classList.remove('show'); cfgBtn.classList.remove('on');
+  addMsg('sys', '设置已保存');
+});
+
+/* ================= TTS ================= */
+let ttsVoice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  ttsVoice = vs.find(v => /zh[-_]CN/i.test(v.lang) && /Xiaoxiao|Huihui|Yaoyao|Kangkang|Tingting/i.test(v.name))
+          || vs.find(v => /zh[-_]CN/i.test(v.lang)) || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+function speak(text, duration) {
+  if (!ttsEl.checked || !('speechSynthesis' in window)) {
+    stage.say(text, { duration });
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  if (ttsVoice) u.voice = ttsVoice;
+  u.rate = 0.94; u.pitch = 1.02;
+  u.onstart = () => stage.setSpeaking(true);
+  u.onboundary = () => stage.setMouth(0.55 + Math.random() * 0.45);
+  u.onend = () => stage.setSpeaking(false);
+  u.onerror = () => stage.setSpeaking(false);
+  speechSynthesis.speak(u);
+}
+
+/* ================= 对话主流程 ================= */
+let history = [];
+let busy = false;
+
+async function send() {
+  const text = inpEl.value.trim();
+  if (!text || busy) return;
+
+  inpEl.value = '';
+  inpEl.style.height = 'auto';
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+
+  busy = true; sendEl.disabled = true;
+  const bubble = addMsg('clorinde', '');
+  bubble.innerHTML = '<span class="caret"></span>';
+
+  try {
+    const key = (localStorage.getItem(K_KEY) || '').trim();
+    let result;
+
+    if (key) {
+      result = await streamDeepSeek(text, bubble, key);
+    } else {
+      // 没填 key：走本地 Bridge 的 /api/ask
+      const r = await fetch('http://127.0.0.1:8770/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, history })
+      });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      result = { text: j.text, emotion: j.emotion };
+      bubble.textContent = result.text;
+    }
+
+    result.text = (result.text || '').trim();
+    history.push({ role: 'assistant', content: result.text });
+    bubble.textContent = result.text;
+    stage.setEmotion(result.emotion);
+    speak(result.text, Math.max(900, result.text.length * 105));
+
+  } catch (err) {
+    if (bubble.parentNode) bubble.remove();
+    addMsg('sys', '调用失败：' + err.message + (err.message.includes('fetch') ? '（需要一个本地服务或填 API Key）' : ''));
+    history.pop();
+  } finally {
+    busy = false; sendEl.disabled = false;
+  }
+}
+
+async function streamDeepSeek(text, bubble, key) {
+  const model = localStorage.getItem(K_MODEL) || 'deepseek-chat';
+  const res = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify({
+      model, stream: true, temperature: 1.0, max_tokens: 400,
+      messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history.slice(-12)]
+    })
+  });
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error('HTTP ' + res.status + ' ' + t.slice(0, 160));
+  }
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '', raw = '', shown = '', emoDone = false, emotion = 'neutral';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      const d = line.slice(5).trim();
+      if (!d || d === '[DONE]') continue;
+      try {
+        const j = JSON.parse(d);
+        const c = j.choices?.[0]?.delta?.content;
+        if (c) { raw += c; paint(); }
+      } catch (_) {}
+    }
+  }
+
+  function paint() {
+    if (!emoDone) {
+      const m = raw.match(EMO_RE);
+      if (m) { emotion = ClorindeCore.resolveEmotion(m[1]); emoDone = true; stage.setEmotion(emotion); }
+      else if (raw.length > 14 && raw[0] !== '<') emoDone = true;
+    }
+    shown = raw.replace(EMO_RE, '');
+    if (!emoDone && shown.includes('<<')) shown = shown.slice(0, shown.indexOf('<<'));
+    bubble.textContent = shown;
+    const c = document.createElement('span');
+    c.className = 'caret';
+    bubble.appendChild(c);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  return { text: shown, emotion };
+}
+
+sendEl.addEventListener('click', send);
+inpEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+inpEl.addEventListener('input', () => {
+  inpEl.style.height = 'auto';
+  inpEl.style.height = Math.min(inpEl.scrollHeight, 132) + 'px';
+});
+
+/* ================= Bridge：接收外部指令 ================= */
+const bridgeEl = document.getElementById('bridge');
+const bridgeTxt = document.getElementById('bridgeTxt');
+let evtSrc = null;
+
+function connectBridge() {
+  if (!location.protocol.startsWith('http')) {
+    bridgeTxt.textContent = '本地直开模式';
+    return;
+  }
+  evtSrc = new EventSource('/api/events');
+  evtSrc.onopen = () => { bridgeEl.classList.add('on'); bridgeTxt.textContent = 'Bridge 已连接'; };
+  evtSrc.onerror = () => { bridgeEl.classList.remove('on'); bridgeTxt.textContent = '未连接 Bridge'; };
+  evtSrc.onmessage = ev => {
+    let d;
+    try { d = JSON.parse(ev.data); } catch (_) { return; }
+    if (d.type === 'say') {
+      if (d.emotion) stage.setEmotion(d.emotion);
+      stage.say(d.text, { duration: d.duration });
+      addMsg('clorinde', d.text);
+      speak(d.text, d.duration);
+    } else if (d.type === 'emotion') {
+      stage.setEmotion(d.emotion);
+    } else if (d.type === 'act') {
+      if (d.action === 'blink') stage.blink();
+      else if (d.action === 'look') stage.look(d.nx, d.ny);
+    }
+  };
+}
+connectBridge();
+
+/* ================= 开场 ================= */
+setTimeout(() => {
+  addMsg('clorinde', '你来了。我是克洛琳德，枫丹的决斗代理人。\n有话直说——我不太擅长寒暄。');
+  stage.setEmotion('neutral');
+}, 650);
+
+/* 暴露给控制台调试 */
+window.clorinde = stage;
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>口型校验</title>
+<style>
+  body{margin:0;background:#14182a;color:#ccc;font-family:system-ui;padding:10px;
+       display:grid;grid-template-columns:repeat(5,300px);gap:8px;justify-content:center}
+  figure{margin:0}
+  .box{position:relative;overflow:hidden;background:#0b0e18;border-radius:6px;
+       width:300px;height:300px}
+  /* 放大到嘴部：原图嘴在 (232,250)，缩放 8 倍 */
+  .box canvas{position:absolute;width:4048px;height:auto;left:-1706px;top:-1860px}
+  figcaption{font-size:12px;padding:5px 0;color:#8a93a8;text-align:center}
+</style>
+</head>
+<body>
+<script src="clorinde.core.js"></script>
+<script>
+const CASES = [
+  ['闭嘴',     { mouth:0 }],
+  ['轻张 0.4', { mouth:0.4 }],
+  ['半张 0.6', { mouth:0.6 }],
+  ['八成 0.8', { mouth:0.8 }],
+  ['全张 1.0', { mouth:1.0 }],
+];
+document.body.innerHTML = CASES.map((c,i)=>
+  `<figure><div class="box"><canvas id="c${i}"></canvas></div><figcaption>${c[0]}</figcaption></figure>`).join('');
+CASES.forEach((c,i)=>{
+  ClorindeCore.mount(document.getElementById('c'+i), {
+    src:'assets/char_bust.png', freeze:Object.assign({eyeOpen:1, emotion:'neutral'}, c[1])
+  });
+});
+</script>
+</body>
+</html>
